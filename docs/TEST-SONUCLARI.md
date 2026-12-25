@@ -1,17 +1,23 @@
-# Web V2 – Test sonuçları (23 Aralık 2026)
+# Web V2.4 – Test sonuçları (23 Aralık 2026)
 
-- Orval üretimi: başarılı, mevcut snapshot'tan 45 OpenAPI operasyonu.
+- Orval: mevcut OpenAPI snapshot'ından yeniden üretim başarılı (45 operasyon).
 - TypeScript: başarılı.
-- Birim/kontrat testleri: 47/47 başarılı. JWT/refresh, kesin servis yolları,
-  filtreler, rol kapsamı, çevrimdışı demo sırası, iş kuralları ve veri sunumu.
-- SSR render kontrolü: 24 ekran (12 demo, 12 canlı ekranın başlangıç durumu),
-  giriş ve müşteri rolü erişim kısıtı başarılı. HTTP isteği göndermeden çalıştırıldı.
-- Vite dependency optimizer: başarılı. React Native ve Expo zinciri kullanılmıyor.
-- npm ci --dry-run --offline: başarılı. Kullanıcı Mac'inde gerçek temiz kurulum ayrıca yapılmalı.
-- Vite production build: başarılı. Yaklaşık 155 KB gzip JavaScript, 4.65 KB gzip CSS.
-  React, API, ikon ve uygulama ayrı JS parçalarıdır.
-- Nginx yapılandırması: örnek dosya teslimde var; gerçek sunucuda uygulanmadı.
-- Gerçek tarayıcı görsel/etkileşim ve PWA kurulumu bu ortamda doğrulanamadı.
-- Gerçek gateway'e giriş, SignalR canlı bağlantısı ve veri yazma testi yapılmadı.
-  Sunum öncesi yetkili test ortamında doğrulanmalıdır.
-- Mobil kaynak proje değiştirilmedi; gerçek servis sözleşmesi değiştirilmedi.
+- Birim/kontrat testleri: 51/51 başarılı. JWT/refresh, servis yolları, filtreler,
+  rol kapsamı, çevrimdışı demo sırası, telemetri ve veri sunumu.
+- Yerel HTTP entegrasyon testi: gerçek Vite proxy + yerel test sunucusu ile
+  POST giriş gövdesi, 307 yönlendirme, Bearer, sorgu parametreleri, SignalR
+  negotiate yolu ve cache-control doğrulandı. Gerçek gateway kullanılmadı.
+- Geliştirme ve preview proxy ayarları, TLS ve WebSocket desteği doğrulandı.
+  Gerçek SignalR WebSocket oturumu test edilmedi.
+- SSR: 24 ekran, giriş, katalog fotoğrafları, duyarlı liste markup'ı ve
+  rol kısıtı başarılı. Galeri kontrol butonları yok; zamanlayıcı, fare hover,
+  sekme görünürlüğü, azaltılmış hareket ve cleanup için birim test başarılı.
+- Vite production build: başarılı. Üretim JS içinde gateway.megriva.com
+  adresi bulunmadığı ayrıca doğrulandı.
+- npm ci --dry-run --offline --ignore-scripts: başarılı. Temiz klasörde gerçek
+  offline npm ci denemesi, ws paketinin npm önbelleğinde bulunmaması nedeniyle
+  tamamlanamadı (ENOTCACHED). İnternet erişimli Mac üzerinde npm ci çalıştırın.
+- Nginx: doğrudan gateway'e gitmeyen proxy örneği dahil; sunucuda uygulanmadı.
+- Gerçek tarayıcı görsel/etkileşim, canlı gateway oturumu ve cihaz telemetrisi
+  bu ortamda yeniden doğrulanmadı. Yetkili kullanıcı yerelde test etmelidir.
+- Mobil proje ve mevcut OpenAPI sözleşmesi değiştirilmedi.

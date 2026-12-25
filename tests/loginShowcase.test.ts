@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { catalog } from "../src/domain/catalog";
 
-test("Login showcase advances, pauses on manual navigation, honors reduced motion and cleans up", () => {
+test("Login showcase advances without controls, pauses on hover, honors reduced motion and cleans up", () => {
   type Cleanup = () => unknown;
   type Setter = (value: unknown) => void;
-  type Node = { props?: Record<string, unknown> };
+  type Node = { type?: unknown; props?: Record<string, unknown> };
   const state: unknown[] = [];
   const effects: Array<() => unknown> = [];
   let cursor = 0;
@@ -74,11 +74,10 @@ test("Login showcase advances, pauses on manual navigation, honors reduced motio
   const module = {
     exports: {} as { LoginShowcase: (p: { brand: null }) => Node },
   };
-  const jsx = (_: unknown, props: Record<string, unknown>) => ({ props });
+  const jsx = (type: unknown, props: Record<string, unknown>) => ({ type, props });
   function requireStub(name: string) {
     if (name === "react") return react;
     if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
-    if (name === "lucide-react") return {};
     if (name === "../domain/catalog") return { catalog };
     if (name.endsWith(".jpg")) return { default: name };
     throw new Error("Unexpected module: " + name);
@@ -113,19 +112,29 @@ test("Login showcase advances, pauses on manual navigation, honors reduced motio
   assert.equal(typeof tick, "function");
   (tick as unknown as () => void)();
   assert.equal(state[0], 1);
+  (tick as unknown as () => void)();
+  assert.equal(state[0], 2);
+  (tick as unknown as () => void)();
+  assert.equal(state[0], 0, "Carousel wraps to the first slide");
+  assert.equal(find(tree, "Önceki makine"), undefined);
+  assert.equal(find(tree, "Sonraki makine"), undefined);
+  assert.equal(find(tree, "Otomatik görsel geçişini duraklat"), undefined);
+  const gallery = find(tree, "Göbbler katalog modelleri");
+  assert.ok(gallery);
+  const enter = gallery.props?.onPointerEnter as (e: { pointerType: string }) => void;
+  const leave = gallery.props?.onPointerLeave as () => void;
+  enter({ pointerType: "touch" });
+  assert.equal(state[3], false, "Touch should not suspend rotation");
+  enter({ pointerType: "mouse" });
   stop();
   assert.equal(tick, undefined);
-  const next = find(tree, "Sonraki makine")?.props?.onClick as () => void;
-  next();
-  assert.equal(state[0], 2);
-  assert.equal(state[1], false);
-  next();
-  assert.equal(state[0], 0, "Carousel wraps to the first slide");
-  tree = render();
-  assert.equal(effects[1](), undefined, "Manual navigation pauses timer");
-  (
-    find(tree, "Otomatik görsel geçişini başlat")?.props?.onClick as () => void
-  )();
+  render();
+  assert.equal(effects[1](), undefined, "Mouse hover pauses timer");
+  leave();
+  render();
+  const stopResumed = effects[1]() as Cleanup;
+  assert.equal(typeof tick, "function", "Leaving resumes rotation");
+  stopResumed();
   document.visibilityState = "hidden";
   listeners.get("visibility")?.();
   render();

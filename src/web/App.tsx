@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowRight,
+  Activity,
   ChartNoAxesCombined,
   ChevronDown,
   CircleUserRound,
@@ -34,6 +35,7 @@ import { roleLabels } from "../domain/model";
 import * as Live from "../screens/LiveScreens";
 import * as Demo from "../screens/DemoScreens";
 import { LiveReports } from "../screens/LiveReports";
+import { LiveOperations } from "../screens/LiveOperations";
 import { ActivityIndicator } from "./layout";
 import { Message } from "../components/ui";
 import { LoginShowcase } from "./LoginShowcase";
@@ -178,6 +180,12 @@ const liveEntries: Entry[] = [
     name: "LiveFleet",
     label: "Makine filosu",
     icon: Forklift,
+    group: "OPERASYON",
+  },
+  {
+    name: "LiveOperations",
+    label: "Canlı operasyon",
+    icon: Activity,
     group: "OPERASYON",
   },
   {
@@ -375,6 +383,9 @@ export function Shell({
               {...(props as Parameters<typeof Live.LiveFleet>[0])}
             />
           );
+          break;
+        case "LiveOperations":
+          body = <LiveOperations />;
           break;
         case "LiveEvents":
           body = (

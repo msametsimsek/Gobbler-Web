@@ -3,10 +3,9 @@ import { resolve } from "node:path";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
-const gateway = "https://gateway.megriva.com";
-const proxy = {
-  "/gobbler": { target: gateway, changeOrigin: true, ws: true, secure: true },
-};
+import { createGatewayProxy } from "./vite.proxy";
+
+const proxy = createGatewayProxy();
 
 function offlineShell(): Plugin {
   return {

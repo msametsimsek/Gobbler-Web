@@ -1,6 +1,7 @@
 import axios, { AxiosHeaders, type AxiosRequestConfig, type RawAxiosHeaders } from 'axios';
-// Same-origin reverse proxy; Node tests retain the gateway contract.
-export const API_BASE = typeof window === 'undefined' ? 'https://gateway.megriva.com' : window.location.origin;
+// The browser never contacts the gateway directly. Vite/Nginx forwards the
+// original generated /gobbler/... paths. Node/SSR has no live API fallback.
+export const API_BASE = typeof window === 'undefined' ? '' : window.location.origin;
 const instance = axios.create({
   baseURL: API_BASE,
   timeout: 15000,

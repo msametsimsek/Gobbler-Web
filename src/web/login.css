@@ -82,8 +82,6 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   padding: 13px 15px;
   border-top: 1px solid #363a3d;
   background: #25292d;
@@ -105,29 +103,6 @@
   font-size: 12px;
   line-height: 1.4;
   color: #c1c9d0;
-}
-.auth-gallery-controls {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 5px;
-}
-.auth-gallery-button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 7px;
-  border: 1px solid #50565a;
-  background: #303539;
-  color: #f2f4f5;
-}
-.auth-gallery-button:hover {
-  background: #42484c;
-}
-.auth-gallery-button:focus-visible {
-  outline-color: #ff999d;
 }
 .auth-side {
   display: grid;
@@ -340,21 +315,13 @@
     aspect-ratio: 2.2;
   }
   .auth-gallery-caption {
-    padding: 7px 10px;
-    gap: 8px;
+    padding: 10px;
   }
   .auth-model strong {
     font-size: 13px;
   }
   .auth-model span {
     font-size: 11px;
-  }
-  .auth-gallery-controls {
-    gap: 4px;
-  }
-  .auth-gallery-button {
-    width: 40px;
-    height: 40px;
   }
   .auth-side {
     flex: 1 0 auto;
@@ -389,12 +356,6 @@
   }
   .auth-side {
     padding-inline: 16px;
-  }
-  .auth-gallery-controls {
-    gap: 3px;
-  }
-  .auth-gallery-button {
-    width: 36px;
   }
   .auth-model strong {
     font-size: 12px;

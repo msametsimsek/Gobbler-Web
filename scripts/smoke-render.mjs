@@ -174,8 +174,8 @@ try {
   assert.match(login, /aria-label="Şifreyi göster"/);
   assert.match(login, /Demoyu aç/);
   assert.match(login, /CONVECTA 435/);
-  assert.match(login, /aria-label="Önceki makine"/);
-  assert.match(login, /aria-label="Sonraki makine"/);
+  assert.doesNotMatch(login, /auth-gallery-(?:controls|button)/);
+  assert.doesNotMatch(login, /aria-label="(?:Önceki makine|Sonraki makine|Otomatik görsel geçişini [^"]+)"/);
   assert.equal(
     (login.match(/class="auth-gallery-image(?: is-active)?"/g) ?? []).length,
     3,
@@ -233,6 +233,7 @@ try {
   for (const [name, params] of [
     ["LiveDashboard", undefined],
     ["LiveFleet", undefined],
+    ["LiveOperations", undefined],
     ["LiveEvents", undefined],
     ["LiveMaintenance", undefined],
     ["LiveReports", undefined],
@@ -249,6 +250,54 @@ try {
     assert.ok(!html.includes("Ekran bulunamadı"));
     console.log("PASS live " + name);
   }
+  const { OperationScene, OperationMetrics } = await server.ssrLoadModule(
+    "/src/screens/LiveOperations.tsx",
+  );
+  const frame = {
+    timestamp: 1798185600000,
+    battery: 15,
+    speed: 4,
+    temperature: 105,
+    load: 3100,
+    lift: 1.5,
+    direction: "F",
+  };
+  const machine = {
+    id: 42,
+    lowBatteryPercent: 20,
+    maxMotorTemperatureC: 100,
+    ratedCapacityKg: 3000,
+  };
+  const movement = renderToStaticMarkup(
+    el(OperationScene, { frame, allow: true }),
+  );
+  assert.match(movement, /data-motion="forward"/);
+  assert.match(movement, /GPS konumu değildir/);
+  assert.match(
+    renderToStaticMarkup(el(OperationScene, { frame, allow: false })),
+    /data-motion="stopped"/,
+  );
+  const measurements = renderToStaticMarkup(
+    el(OperationMetrics, { frame, machine, historical: false }),
+  );
+  assert.match(measurements, /15%/);
+  assert.match(measurements, /105 °C/);
+  assert.equal((measurements.match(/ops-metric-alert/g) ?? []).length, 3);
+  assert.doesNotMatch(
+    renderToStaticMarkup(
+      el(OperationMetrics, { frame, machine, historical: true }),
+    ),
+    /ops-metric-alert/,
+  );
+  const customerOps = render("LiveOperations", undefined, "live", {
+    ...session,
+    user: { ...session.user, role: "customer" },
+  });
+  assert.match(customerOps, /Canlı operasyon/);
+  assert.doesNotMatch(customerOps, /yetkiniz bulunmuyor/);
+  console.log(
+    "PASS operations route, motion, service thresholds, history and customer access",
+  );
   const restricted = render("LiveCatalog", { kind: "user" }, "live", {
     ...session,
     user: { ...session.user, role: "customer" },
